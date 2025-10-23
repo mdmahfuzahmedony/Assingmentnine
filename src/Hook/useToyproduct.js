@@ -1,0 +1,28 @@
+import axios from "axios";
+import {
+  useEffect,
+  useState
+} from "react";
+
+const useToyproduct = () => {
+  const [toyP, setToyP] = useState([]);
+  const [error, setError] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    axios("/toy.json")
+      .then((res) => {
+        setToyP(res.data);
+      })
+      .catch((err) => setError(err))
+      .finally(() => setLoading(false));
+  }, []);
+
+  return {
+    toyP,
+    error,
+    loading,
+  };
+};
+
+export default useToyproduct;
