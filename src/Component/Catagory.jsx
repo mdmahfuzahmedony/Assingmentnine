@@ -1,6 +1,6 @@
 import React from 'react';
 import useToyproduct from '../Hook/useToyProduct';
-import Catagorys from '../assets/Catagorys';
+import Catagorys from './Catagorys';
 
 const Catagory = () => {
 

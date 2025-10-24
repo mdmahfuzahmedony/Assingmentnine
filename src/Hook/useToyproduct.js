@@ -10,10 +10,13 @@ const useToyproduct = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    setLoading(true)
     axios("/toy.json")
       .then((res) => {
         setToyP(res.data);
+        setError(null)
       })
+      
       .catch((err) => setError(err))
       .finally(() => setLoading(false));
   }, []);

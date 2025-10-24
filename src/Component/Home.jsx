@@ -11,9 +11,9 @@ import "swiper/css/navigation"; // <-- ADDED THIS LINE
 
 // import image1 from "../image/toy1.jpg";
 import HomeProduct from "./HomeProduct";
-import useToyproduct from "../Hook/useToyproduct";
 import { NavLink } from "react-router";
 import Catagory from "./Catagory";
+import useToyproduct from "../Hook/useToyProduct";
 
 const Home = () => {
   const { toyP, error, loading } = useToyproduct();
@@ -156,14 +156,6 @@ const Home = () => {
               </div>
             </div>
           </div>
-
-          {/* Small frog image on bottom left (if you want to include it) */}
-          {/* এটি আপনার 'image' ফোল্ডারে থাকলে ইম্পোর্ট করে ব্যবহার করতে পারেন */}
-          {/* <img 
-        src="/path/to/your/frog-image.png" 
-        alt="Frog mascot" 
-        className="absolute bottom-5 left-5 w-20 h-20 -rotate-12" 
-      /> */}
         </section>
       </div>
     </>

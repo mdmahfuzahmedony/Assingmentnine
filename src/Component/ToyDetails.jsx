@@ -4,14 +4,14 @@ import useToyproduct from "../Hook/useToyProduct";
 
 const ToyDetails = () => {
   const { toyP, loading } = useToyproduct();
-  const { id } = useParams(); // ✅ URL থেকে toy id ধরছে
+  const { id } = useParams(); 
 
   if (loading) {
     return <h1>Loading......</h1>;
   }
 
   // ✅ এখানে সঠিকভাবে compare করা হয়েছে
-  const singleToy = toyP.find((toyItem) => String(toyItem.toyId) === String(id));
+  const singleToy = toyP.find((toyItem) => String(toyItem.toyId) === id);
 
   if (!singleToy) {
     return <h1 className="text-center text-red-600 mt-10">Toy not found 😢</h1>;

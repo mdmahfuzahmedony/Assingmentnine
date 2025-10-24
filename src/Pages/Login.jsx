@@ -1,119 +1,133 @@
-import React, { useState } from "react";
-import { NavLink, useNavigate } from "react-router"; // 1. react-router-dom ব্যবহার করুন
-import { toast } from "react-toastify";
-import { signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup } from "firebase/auth";
-
-// 2. সরাসরি 'auth' অবজেক্টটি import করুন, 'app' নয়
-import { auth } from "../Firebase/Firebase"; 
-
-// 3. CSS পাথটি ঠিক করুন
-import "../Component/Custom.css"; 
+import { useState, useContext, useRef } from "react";
+import { Link, useNavigate } from "react-router";
+import { AuthContext } from "../AuthContext/AuthContext";
+import { sendPasswordResetEmail } from "firebase/auth";
+import { auth } from "../Firebase/Firebase";
+import { FaEye, FaEyeSlash } from "react-icons/fa"; // 👈 icons import
 
 const Login = () => {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState(false);
+  const [showPassword, setShowPassword] = useState(false); // 👈 password toggle
+  const { signInUser, signInWithGoogle } = useContext(AuthContext);
+  const emailRef = useRef(null);
   const navigate = useNavigate();
-  const googleProvider = new GoogleAuthProvider();
 
-  // Handle Email/Password Login
-  const handleLogin = async (e) => {
+  // Password toggle
+  const handleTogglePassword = (e) => {
     e.preventDefault();
-    
-    if (!email || !password) {
-      return toast.error("Please fill in both email and password.");
-    }
-
-    try {
-      await signInWithEmailAndPassword(auth, email, password);
-      toast.success("Logged in successfully!");
-      navigate("/"); // সফলভাবে লগইন হলে হোম পেজে পাঠান
-    } catch (err) {
-      toast.error("Invalid email or password!");
-      console.error("Login error:", err.message);
-    }
+    setShowPassword(!showPassword);
   };
 
-  // Handle Google Sign-In
-  const handleGoogleSignIn = async () => {
-    try {
-      await signInWithPopup(auth, googleProvider);
-      toast.success("Signed in with Google successfully!");
-      navigate("/");
-    } catch (err) {
-      toast.error(err.message || "Google Sign-In failed.");
-      console.error("Google Sign-In failed:", err);
+  // Email/Password login
+  const handleLogin = (e) => {
+    e.preventDefault();
+    const email = e.target.email.value;
+    const password = e.target.password.value;
+
+    setError("");
+    setSuccess(false);
+
+    signInUser(email, password)
+      .then(() => {
+        setSuccess(true);
+        navigate("/home");
+      })
+      .catch((err) => setError(err.message));
+  };
+
+  // Google login
+  const handleGoogleLogin = () => {
+    signInWithGoogle()
+      .then((res) => {
+        console.log("Google login success:", res.user);
+        navigate("/home");
+      })
+      .catch((err) => setError(err.message));
+  };
+
+  // Forget password
+  const handleForgetPassword = () => {
+    const email = emailRef.current.value;
+    if (!email) {
+      setError("Please enter your email first.");
+      return;
     }
+    sendPasswordResetEmail(auth, email)
+      .then(() => alert("Please check your email to reset password"))
+      .catch((err) => setError(err.message));
   };
 
   return (
-    <div className="main_container mx-auto">
-      <div className="flex justify-center items-center min-h-screen">
-        <div className="hero">
-          <div className="hero-content flex-col lg:flex-row-reverse">
-            <div className="text-center lg:text-left">
-              <h1 className="text-5xl font-bold">
-                Please <span className="text-blue-600">Login</span>
-              </h1>
-              <p className="py-6">
-                Welcome back! Log in to access your account and continue your journey with us.
-              </p>
+    <div className="max-w-[1400px] mx-auto flex justify-center items-center my-20">
+      <div>
+        <form onSubmit={handleLogin}>
+          <fieldset className="fieldset bg-base-200 border-base-300 rounded-box w-xs border p-4 py-10">
+            <div className="text-center font-bold text-blue-700 text-[30px]">Login</div>
+
+            <label className="label">Email</label>
+            <input
+              type="email"
+              className="input"
+              name="email"
+              ref={emailRef}
+              placeholder="Email"
+              required
+            />
+
+            <label className="label">Password</label>
+            <div className="relative">
+              <input
+                type={showPassword ? "text" : "password"} // 👈 toggle here
+                className="input"
+                name="password"
+                placeholder="Password"
+                required
+              />
+              <button
+                onClick={handleTogglePassword}
+                className=" absolute top-3 right-2"
+              >
+                {showPassword ? <FaEyeSlash /> : <FaEye />}
+              </button>
             </div>
-            <div className="card bg-base-100 w-full max-w-sm shrink-0 shadow-2xl">
-              <div className="card-body">
-                <form onSubmit={handleLogin}>
-                  <div className="form-control">
-                    <label className="label">
-                      <span className="label-text">Email</span>
-                    </label>
-                    <input
-                      type="email"
-                      className="input input-bordered"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="your.email@example.com"
-                      required
-                    />
-                  </div>
-                  <div className="form-control">
-                    <label className="label">
-                      <span className="label-text">Password</span>
-                    </label>
-                    <input
-                      type="password"
-                      className="input input-bordered"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      placeholder="••••••••"
-                      required
-                    />
-                  </div>
-                  <div className="form-control mt-6">
-                    <button type="submit" className="btn btn-primary w-full">
-                      Login
-                    </button>
-                  </div>
-                </form>
 
-                <div className="divider">OR</div>
+            <button
+              type="button"
+              onClick={handleForgetPassword}
+              className="text-left my-2 underline text-blue-500"
+            >
+              Forget Password?
+            </button>
 
-                <button
-                  className="btn bg-white text-black border-[#e5e5e5] w-full"
-                  onClick={handleGoogleSignIn}
-                >
-                  {/* Google SVG Icon */}
-                  Sign In with Google
-                </button>
+            <button type="submit" className="btn bg-blue-500 btn-neutral mt-4 w-full">
+              Login
+            </button>
 
-                <p className="mt-4 text-sm text-center">
-                  Don't have an account?{" "}
-                  <NavLink to="/register" className="text-blue-500 hover:underline">
-                    Sign up
-                  </NavLink>
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
+            <button
+                onClick={handleGoogleLogin}
+                className="btn btn-outline border-none mt-4 w-full flex items-center justify-center gap-2"
+              >
+                <img
+                  src="https://www.svgrepo.com/show/475656/google-color.svg"
+                  alt="Google"
+                  className="w-5 h-5"
+                />
+                Continue with Google
+              </button>
+            {success && (
+              <p className="text-green-600 mt-2">You successfully logged in!</p>
+            )}
+            {error && <p className="text-red-500 mt-2">{error}</p>}
+          </fieldset>
+        </form>
+
+        <p className="mt-4">
+          New to our website?{" "}
+          <Link to={"/register"} className="text-blue-500 underline">
+            Register
+          </Link>
+        </p>
       </div>
     </div>
   );

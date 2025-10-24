@@ -1,46 +1,54 @@
 import { createBrowserRouter } from "react-router";
 import MainRouter from "./MainRouter";
-import Home from "./../Component/Home";
-import Error from "./Error";
-import AllToy from "../Component/AllToy";
-import ToyDetails from "../Component/ToyDetails";
-import Login from "./login";
+import Home from "../Component/Home";
+import Login from "./Login";
 import Register from "./Register";
-
+import ToyDetails from "./../Component/ToyDetails";
+import AllToy from "./../Component/AllToy";
+import PrivateRoute from "../Privet/PrivetRouter";
+import MyProfile from "../Component/MyProfile";
 
 export const router = createBrowserRouter([
   {
     path: "/",
-    errorElement: <Error></Error>,
-    Component:MainRouter,
-    children:[
+    Component: MainRouter,
+    children: [
       {
-        index:true,
-        Component:Home
-      },
-      {
-        path:"/home",
-        Component:Home
+        index: true,
+        Component: Home,
       },
       {
-        path:"/alltoy",
-        Component:AllToy
-      },
-       {
-        path:"/login",
-        Component:Login
+        path: "/home",
+        Component: Home,
       },
       {
-        path:"/register",
-        Component:Register
+        path: "/alltoy",
+        Component: AllToy,
       },
       {
-        path:"/toys/:id",
-        Component:ToyDetails
+        path: "/myprofile",
+        Component: () => (
+          <PrivateRoute>
+            <MyProfile />
+          </PrivateRoute>
+        ),
       },
-     
-    ]
-    
+      {
+        path: "/login",
+        Component: Login,
+      },
+      {
+        path: "/register",
+        Component: Register,
+      },
+      {
+        path: "/toys/:id",
+        Component: () => (
+          <PrivateRoute>
+            <ToyDetails></ToyDetails>
+          </PrivateRoute>
+        ),
+      },
+    ],
   },
- 
 ]);

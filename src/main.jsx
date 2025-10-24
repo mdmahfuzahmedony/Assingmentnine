@@ -1,16 +1,15 @@
-import { StrictMode } from "react";
-import { createRoot } from "react-dom/client";
-import "./index.css";
-import { RouterProvider } from "react-router/dom";
+// main.jsx
+import React from "react";
+import ReactDOM from "react-dom/client";
+import "./index.css"; // আপনার CSS ফাইল
+import { RouterProvider } from "react-router"; // <--- এখানে react-router-dom থেকে RouterProvider ইম্পোর্ট করুন
 import { router } from "./Pages/Router";
-import { ToastContainer } from "react-toastify";
-import AuthProvider from "./AuthProvider/AuthProvider";
+import AuthProvider from "./AuthContext/AuthContext";
 
-createRoot(document.getElementById("root")).render(
-  <StrictMode>
+ReactDOM.createRoot(document.getElementById("root")).render(
+  <React.StrictMode>
     <AuthProvider>
-      <RouterProvider router={router}></RouterProvider>
-      <ToastContainer />
+      <RouterProvider router={router} />
     </AuthProvider>
-  </StrictMode>
+  </React.StrictMode>
 );

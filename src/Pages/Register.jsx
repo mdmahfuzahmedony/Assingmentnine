@@ -1,161 +1,171 @@
-import React, { useState } from "react";
-import { NavLink, useNavigate } from "react-router";
-import { toast } from "react-toastify";
-import {
-  createUserWithEmailAndPassword,
-  updateProfile,
-  GoogleAuthProvider,
-  signInWithPopup,
-} from "firebase/auth";
-import { auth } from "../Firebase/Firebase";
+import React, { useState, useContext } from "react";
+import { AuthContext } from "../AuthContext/AuthContext";
+import { FaEye, FaEyeSlash } from "react-icons/fa";
+import { Link, useNavigate } from "react-router";
 
 const Register = () => {
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [photoURL, setPhotoURL] = useState("");
-  const [password, setPassword] = useState("");
-
+  const { createUser, signInWithGoogle } = useContext(AuthContext);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const navigate = useNavigate();
-  const googleProvider = new GoogleAuthProvider();
 
-  const handleRegister = async (e) => {
+  const formHandle = (e) => {
     e.preventDefault();
+    const email = e.target.email.value;
+    const password = e.target.password.value;
+    const name = e.target.name.value || "User"; // 🔹 Name from input
+    const photoURL = e.target.PhotoURL.value;
+    const checkbox = e.target.terms.checked;
 
-    if (password.length < 6)
-      return toast.error("Password must be at least 6 characters long.");
-    if (!/[A-Z]/.test(password))
-      return toast.error("Must contain an uppercase letter.");
-    if (!/[a-z]/.test(password))
-      return toast.error("Must contain a lowercase letter.");
+    // Password validation
+    const strongPasswordPattern =
+      /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
 
-    try {
-      const userCredential = await createUserWithEmailAndPassword(
-        auth,
-        email,
-        password
+    if (!strongPasswordPattern.test(password)) {
+      setError(
+        "Password must be at least 8 characters, include uppercase, lowercase, number, and special character."
       );
-      const user = userCredential.user;
-
-      await updateProfile(user, { displayName: name, photoURL });
-      toast.success("Account created successfully!");
-      navigate("/");
-    } catch (err) {
-      console.error(err);
-      toast.error(err.message || "Registration failed.");
+      return;
     }
+
+    if (!checkbox) {
+      setError("Please accept our terms and conditions.");
+      return;
+    }
+
+    setError("");
+    setSuccess(false);
+
+    createUser(email, password, name, photoURL)
+      .then((res) => {
+        setSuccess(true);
+        if (res.user) {
+          res.user.sendEmailVerification().then(() => {
+            alert("Please verify your email address!");
+            navigate("/login"); // redirect after verification
+          });
+        }
+      })
+      .catch((err) => setError(err.message));
   };
 
-  const handleGoogleSignIn = async () => {
-    try {
-      await signInWithPopup(auth, googleProvider);
-      toast.success("Signed in with Google successfully!");
-      navigate("/");
-    } catch (err) {
-      console.error(err);
-      toast.error(err.message || "Google Sign-In failed.");
-    }
+  const handleTogglePassword = (e) => {
+    e.preventDefault();
+    setShowPassword(!showPassword);
+  };
+
+  const handleGoogleLogin = () => {
+    signInWithGoogle()
+      .then((res) => {
+        console.log("Google login success:", res.user);
+        navigate("/home");
+      })
+      .catch((err) => setError(err.message));
   };
 
   return (
-    <div className="main_container mx-auto">
-      <div className="flex justify-center items-center min-h-screen">
-        <div className="hero">
-          <div className="hero-content flex-col lg:flex-row-reverse">
-            <div className="text-center lg:text-left">
-              <h1 className="text-5xl font-bold">
-                Please <span className="text-red-600">Register</span>
-              </h1>
-              <p className="py-6">
-                Join our community to discover amazing toys and bring joy to
-                your family's playtime.
-              </p>
-            </div>
+    <div className="max-w-[1400px] mx-auto my-10">
+      <div className="hero bg-base-200 min-h-screen">
+        <div className="hero-content flex-col lg:flex-row-reverse">
+          <div className="text-center lg:text-left">
+            <h1 className="text-5xl font-bold">
+              Register <span className="text-blue-700">now!</span>
+            </h1>
+            <p className="py-6">
+              Create your account and start exploring all our toys. Please fill all details.
+            </p>
+          </div>
 
-            <div className="card bg-base-100 w-full max-w-sm shadow-2xl">
-              <div className="card-body">
-                <form onSubmit={handleRegister}>
-                  <div className="form-control">
-                    <label className="label">
-                      <span className="label-text">Name</span>
-                    </label>
-                    <input
-                      type="text"
-                      className="input input-bordered"
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      placeholder="Enter your name"
-                      required
-                    />
-                  </div>
+          <div className="card bg-base-100 w-full max-w-sm shrink-0 shadow-2xl">
+            <div className="card-body">
+              <form onSubmit={formHandle}>
+                {/* 🔹 Name Field */}
+                <label className="label">Name</label>
+                <input
+                  type="text"
+                  className="input"
+                  name="name"
+                  placeholder="Your Name"
+                  required
+                />
 
-                  <div className="form-control">
-                    <label className="label">
-                      <span className="label-text">Email</span>
-                    </label>
-                    <input
-                      type="email"
-                      className="input input-bordered"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="your.email@example.com"
-                      required
-                    />
-                  </div>
+                <label className="label">Email</label>
+                <input
+                  type="email"
+                  className="input"
+                  name="email"
+                  placeholder="Email"
+                  required
+                />
 
-                  <div className="form-control">
-                    <label className="label">
-                      <span className="label-text">Photo URL</span>
-                    </label>
-                    <input
-                      type="url"
-                      className="input input-bordered"
-                      value={photoURL}
-                      onChange={(e) => setPhotoURL(e.target.value)}
-                      placeholder="https://example.com/photo.jpg"
-                      required
-                    />
-                  </div>
+                <label className="label">PhotoURL</label>
+                <input
+                  type="text"
+                  className="input"
+                  name="PhotoURL"
+                  placeholder="PhotoURL"
+                  required
+                />
 
-                  <div className="form-control">
-                    <label className="label">
-                      <span className="label-text">Password</span>
-                    </label>
-                    <input
-                      type="password"
-                      className="input input-bordered"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      placeholder="••••••••"
-                      required
-                    />
-                  </div>
+                <label className="label">Password</label>
+                <div className="relative">
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    className="input"
+                    name="password"
+                    placeholder="Password"
+                    required
+                  />
+                  <button
+                    onClick={handleTogglePassword}
+                    className="absolute top-3 right-6"
+                  >
+                    {showPassword ? <FaEyeSlash /> : <FaEye />}
+                  </button>
+                </div>
 
-                  <div className="form-control mt-6">
-                    <button type="submit" className="btn btn-neutral w-full">
-                      Sign Up
-                    </button>
-                  </div>
-                </form>
+                <label className="label mt-2">
+                  <input
+                    type="checkbox"
+                    defaultChecked
+                    className="checkbox"
+                    name="terms"
+                  />
+                  Accept terms and conditions
+                </label>
 
-                <div className="divider">OR</div>
-
-                <button
-                  className="btn bg-white text-black border-[#e5e5e5] w-full"
-                  onClick={handleGoogleSignIn}
-                >
-                  Sign Up with Google
+                <button className="btn bg-blue-500 btn-neutral mt-4 w-full">
+                  Register
                 </button>
 
-                <p className="mt-4 text-sm text-center">
-                  Already have an account?{" "}
-                  <NavLink
-                    to="/login"
-                    className="text-blue-500 hover:underline"
-                  >
-                    Sign in
-                  </NavLink>
-                </p>
-              </div>
+                {success && (
+                  <p className="text-green-500 mt-2">
+                    Account created successfully! Please verify your email.
+                  </p>
+                )}
+                {error && <p className="text-red-600 mt-2">{error}</p>}
+              </form>
+
+              {/* 🔹 Google Login */}
+              <button
+                onClick={handleGoogleLogin}
+                className="btn btn-outline border-none mt-4 w-full flex items-center justify-center gap-2"
+              >
+                <img
+                  src="https://www.svgrepo.com/show/475656/google-color.svg"
+                  alt="Google"
+                  className="w-5 h-5"
+                />
+                Continue with Google
+              </button>
+
+              <p className="mt-4">
+                Already have an account?{" "}
+                <Link to={"/login"} className="text-blue-500 underline">
+                  Login
+                </Link>
+              </p>
             </div>
           </div>
         </div>
